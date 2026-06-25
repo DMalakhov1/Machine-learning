@@ -6,9 +6,413 @@
 
 ## Проекты
 
-| Проект                     | Задача                                    |                                   Данные | Метрика                      | Основные методы                                                                          |
-| -------------------------- | ----------------------------------------- | ---------------------------------------: | ---------------------------- | ---------------------------------------------------------------------------------------- |
-| [`Diamonds`](./Diamonds)   | Предсказание цены бриллианта              |  train: 40 455 строк, test: 13 485 строк | MSE / IQR MSE                | KNN, Ridge, Lasso, ElasticNet, SVR, feature engineering, preprocessing pipelines         |
-| [`Donkeys`](./Donkeys)     | Оценка веса осла по физическим параметрам |       train: 380 строк, test: 164 строки | MSE                          | Lasso, Ridge, SVR, VotingRegressor, StackingRegressor, polynomial features               |
-| [`RF_AND_GB`](./RF_AND_GB) | Классификация преддиабета / диабета       | train: 47 363 строки, test: 23 329 строк | custom classification metric | RandomForestClassifier, GradientBoostingClassifier, VotingClassifier, feature selection  |
-| [`wage`](./wage)           | Предсказание почасовой оплаты             |       train: 400 строк, test: 134 строки | MSE                          | Linear Regression, Ridge, Lasso, ElasticNet, SVR, KNN, GradientBoosting, VotingRegressor |
+| Проект | Задача | Данные | Метрика | Основные методы |
+|---|---|---:|---|---|
+| [`Diamonds`](./Diamonds) | Предсказание цены бриллианта | train: 40 455 строк, test: 13 485 строк | MSE / IQR MSE | KNN, Ridge, Lasso, ElasticNet, SVR, feature engineering, preprocessing pipelines |
+| [`Donkeys`](./Donkeys) | Оценка веса осла по физическим параметрам | train: 380 строк, test: 164 строки | MSE | Lasso, Ridge, SVR, VotingRegressor, StackingRegressor, polynomial features |
+| [`RF_AND_GB`](./RF_AND_GB) | Классификация преддиабета / диабета | train: 47 363 строки, test: 23 329 строк | custom classification metric | RandomForestClassifier, GradientBoostingClassifier, VotingClassifier, feature selection |
+| [`wage`](./wage) | Предсказание почасовой оплаты | train: 400 строк, test: 134 строки | MSE | Linear Regression, Ridge, Lasso, ElasticNet, SVR, KNN, GradientBoosting, VotingRegressor |
+
+## 1. Diamonds: предсказание цены бриллианта
+
+**Папка:** [`Diamonds`](./Diamonds)
+
+### Задача
+
+Нужно предсказать цену бриллианта в долларах на основе его характеристик: веса, качества огранки, цвета, чистоты и геометрических параметров.
+
+### Данные
+
+В проекте используются два CSV-файла:
+
+```text
+Diamonds/train.csv
+Diamonds/test.csv
+```
+
+Размер данных:
+
+| Файл | Размер | Описание |
+|---|---:|---|
+| `train.csv` | 40 455 строк, 10 колонок | признаки бриллиантов и целевая переменная `price` |
+| `test.csv` | 13 485 строк, 9 колонок | признаки бриллиантов без целевой переменной |
+
+Основные признаки:
+
+- `carat` — вес в каратах;
+- `cut` — качество огранки;
+- `color` — цвет бриллианта;
+- `clarity` — чистота;
+- `depth` — глубина;
+- `table` — ширина верхней площадки;
+- `x`, `y`, `z` — геометрические размеры;
+- `price` — цена, целевая переменная.
+
+### Что сделано
+
+В проекте реализованы:
+
+- первичный EDA;
+- проверка пропусков и дублей;
+- анализ распределений числовых признаков;
+- анализ категориальных признаков `cut`, `color`, `clarity`;
+- визуализация связи цены с весом, цветом, чистотой и огранкой;
+- обработка выбросов в геометрических признаках;
+- кодирование категориальных признаков;
+- масштабирование числовых признаков;
+- построение preprocessing pipeline через `ColumnTransformer`;
+- подбор и сравнение регрессионных моделей;
+- использование `TransformedTargetRegressor` для преобразования целевой переменной;
+- генерация итогового вектора предсказаний.
+
+### Использованные подходы
+
+- `KNeighborsRegressor`;
+- `Ridge`;
+- `Lasso`;
+- `ElasticNet`;
+- `SVR`;
+- `PolynomialFeatures`;
+- `StandardScaler`, `MinMaxScaler`, `RobustScaler`;
+- `OneHotEncoder`, `OrdinalEncoder`, `TargetEncoder`;
+- `Pipeline`;
+- `ColumnTransformer`;
+- `GridSearchCV`;
+- `TransformedTargetRegressor`.
+
+### Итоговая модель
+
+В финальном ноутбуке используется пайплайн:
+
+```text
+ColumnTransformer + KNeighborsRegressor
+```
+
+Модель обёрнута в `TransformedTargetRegressor`, что позволяет отдельно нормализовать целевую переменную.
+
+## 2. Donkeys: оценка веса осла
+
+**Папка:** [`Donkeys`](./Donkeys)
+
+### Задача
+
+Нужно предсказать вес осла по его физическим характеристикам. Такая задача имеет прикладной смысл: вес животного нужен для расчёта дозировки лекарств, когда нет доступа к весам.
+
+### Данные
+
+Файлы:
+
+```text
+Donkeys/train.csv
+Donkeys/test.csv
+```
+
+Размер данных:
+
+| Файл | Размер | Описание |
+|---|---:|---|
+| `train.csv` | 380 строк, 7 колонок | признаки ослов и целевая переменная `Weight` |
+| `test.csv` | 164 строки, 6 колонок | признаки ослов без целевой переменной |
+
+Признаки:
+
+- `BCS` — body condition score;
+- `Age` — возрастная группа;
+- `Sex` — пол;
+- `Length` — длина тела;
+- `Girth` — обхват;
+- `Height` — высота;
+- `Weight` — вес, целевая переменная.
+
+### Что сделано
+
+В проекте реализованы:
+
+- EDA;
+- проверка типов данных;
+- анализ пропусков и дублей;
+- анализ распределений признаков;
+- обработка категориальных признаков `Sex` и `Age`;
+- построение preprocessing pipeline;
+- добавление полиномиальных признаков;
+- подбор гиперпараметров через `GridSearchCV`;
+- сравнение линейных моделей, SVR и ансамблей;
+- финальная модель на основе `VotingRegressor`.
+
+### Результаты экспериментов
+
+В ноутбуках зафиксированы следующие результаты на отложенной выборке:
+
+| Модель | MSE |
+|---|---:|
+| Lasso | 56.9542 |
+| SVR | 57.7934 |
+| Ridge | 56.1785 |
+| VotingRegressor | **55.9501** |
+| StackingRegressor | 56.1445 |
+
+Лучший результат в основном сравнении показал `VotingRegressor`, объединяющий Lasso, SVR и Ridge.
+
+## 3. RF_AND_GB: классификация диабета
+
+**Папка:** [`RF_AND_GB`](./RF_AND_GB)
+
+### Задача
+
+Нужно предсказать наличие преддиабетного состояния или диабета по результатам опроса и медицинским признакам.
+
+Целевая переменная:
+
+```text
+Diabetes_binary
+```
+
+Значения:
+
+- `0` — нет диабета;
+- `1` — преддиабет или диабет.
+
+### Данные
+
+Файлы:
+
+```text
+RF_AND_GB/train.csv
+RF_AND_GB/train_Y.csv
+RF_AND_GB/test.csv
+```
+
+Размер данных:
+
+| Файл | Размер | Описание |
+|---|---:|---|
+| `train.csv` | 47 363 строки, 21 колонка | признаки пациентов |
+| `train_Y.csv` | 47 363 строки, 1 колонка | целевая переменная |
+| `test.csv` | 23 329 строк, 21 колонка | признаки пациентов без целевой переменной |
+
+Примеры признаков:
+
+- `HighBP`;
+- `HighChol`;
+- `BMI`;
+- `Smoker`;
+- `Stroke`;
+- `HeartDiseaseorAttack`;
+- `PhysActivity`;
+- `GenHlth`;
+- `MentHlth`;
+- `PhysHlth`;
+- `DiffWalk`;
+- `Age`;
+- `Education`;
+- `Income`.
+
+### Особенность метрики
+
+Метрика должна быть нацелена на выявление диабета и сильнее штрафовать за пропущенный диабет, чем за ложноположительный диагноз. Поэтому в решении важны не только accuracy, но и recall по положительному классу, threshold tuning и анализ ошибок.
+
+### Что сделано
+
+В проекте реализованы:
+
+- EDA;
+- объединение признаков и целевой переменной;
+- анализ распределений признаков;
+- feature selection через `SelectKBest`;
+- оценка важности признаков;
+- обучение Random Forest;
+- обучение Gradient Boosting;
+- подбор порога классификации;
+- подготовка трёх векторов предсказаний:
+  - `y_predict_RF`;
+  - `y_predict_GB`;
+  - `y_predict_final`.
+
+### Важные признаки
+
+По результатам feature selection среди наиболее значимых признаков оказались:
+
+- `PhysHlth`;
+- `BMI`;
+- `MentHlth`;
+- `Age`;
+- `GenHlth`;
+- `DiffWalk`;
+- `Income`;
+- `HighChol`;
+- `HeartDiseaseorAttack`;
+- `Stroke`.
+
+### Использованные модели
+
+- `RandomForestClassifier`;
+- `GradientBoostingClassifier`;
+- `VotingClassifier`;
+- threshold-based postprocessing.
+
+## 4. Wage: предсказание почасовой оплаты
+
+**Папка:** [`wage`](./wage)
+
+### Задача
+
+Нужно предсказать почасовую оплату труда на основе социально-демографических и профессиональных признаков.
+
+### Данные
+
+Файлы:
+
+```text
+wage/train.csv
+wage/test.csv
+```
+
+Размер данных:
+
+| Файл | Размер | Описание |
+|---|---:|---|
+| `train.csv` | 400 строк, 11 колонок | признаки и целевая переменная `wage` |
+| `test.csv` | 134 строки, 10 колонок | признаки без целевой переменной |
+
+Признаки:
+
+- `education`;
+- `experience`;
+- `age`;
+- `ethnicity`;
+- `region`;
+- `gender`;
+- `occupation`;
+- `sector`;
+- `union`;
+- `married`;
+- `wage` — почасовая оплата, целевая переменная.
+
+### Что сделано
+
+В проекте реализованы:
+
+- EDA;
+- проверка пропусков и дублей;
+- анализ числовых и категориальных признаков;
+- построение `ColumnTransformer`;
+- обработка категориальных признаков через `OneHotEncoder`;
+- масштабирование числовых признаков;
+- добавление полиномиальных признаков;
+- подбор гиперпараметров через `GridSearchCV`;
+- сравнение линейных моделей, SVR, KNN и Gradient Boosting;
+- финальная ансамблевая модель `VotingRegressor`.
+
+### Результаты экспериментов
+
+В ноутбуках зафиксированы следующие результаты на отложенной выборке:
+
+| Модель | MSE |
+|---|---:|
+| Lasso | 12.2774 |
+| SVR | 12.4135 |
+| Ridge | 12.2684 |
+| VotingRegressor | **12.0491** |
+
+Лучший результат в основном сравнении показал `VotingRegressor`.
+
+## Структура репозитория
+
+```text
+Machine-learning/
+├── Diamonds/
+│   ├── README.md
+│   ├── train.csv
+│   ├── test.csv
+│   ├── test model.ipynb
+│   ├── tune_models.ipynb
+│   └── Только EDA и чипсяки.ipynb
+│
+├── Donkeys/
+│   ├── README.md
+│   ├── train.csv
+│   ├── test.csv
+│   ├── EDA_экспресс.ipynb
+│   ├── test model.ipynb
+│   └── tune models.ipynb
+│
+├── RF_AND_GB/
+│   ├── README.md
+│   ├── train.csv
+│   ├── train_Y.csv
+│   ├── test.csv
+│   ├── EDA.ipynb
+│   ├── test model.ipynb
+│   └── Отправка.ipynb
+│
+├── wage/
+│   ├── README.md
+│   ├── train.csv
+│   ├── test.csv
+│   ├── EDA_экспресс_new.ipynb
+│   ├── test model.ipynb
+│   └── tune models.ipynb
+│
+└── README.md
+```
+
+## Стек
+
+- Python
+- pandas
+- NumPy
+- scikit-learn
+- matplotlib
+- seaborn
+- category_encoders
+- Jupyter Notebook
+
+## Что показывает этот репозиторий
+
+Репозиторий демонстрирует навыки, важные для ролей Junior Data Scientist / Machine Learning Engineer:
+
+- решение задач регрессии и классификации на табличных данных;
+- проведение EDA и поиск проблем в данных;
+- обработку числовых и категориальных признаков;
+- построение воспроизводимых ML-пайплайнов через `Pipeline` и `ColumnTransformer`;
+- использование `GridSearchCV` для подбора гиперпараметров;
+- сравнение нескольких моделей на одной задаче;
+- работу с ансамблями;
+- настройку threshold для задач классификации;
+- выбор метрик под бизнес-ошибки;
+- подготовку итоговых векторов предсказаний.
+
+## Как запустить
+
+Склонируйте репозиторий:
+
+```bash
+git clone https://github.com/DMalakhov1/Machine-learning.git
+cd Machine-learning
+```
+
+Установите основные зависимости:
+
+```bash
+pip install pandas numpy scikit-learn matplotlib seaborn category_encoders jupyter
+```
+
+Запустите Jupyter Notebook:
+
+```bash
+jupyter notebook
+```
+
+Далее перейдите в папку нужного проекта и откройте соответствующий ноутбук.
+
+## Рекомендации по улучшению репозитория
+
+- Переименовать ноутбуки в читаемый формат без пробелов, русских служебных названий и случайных слов.
+- Добавить единый `requirements.txt` в корень репозитория.
+- Добавить в каждую папку короткий блок `Results` с финальной метрикой и лучшей моделью.
+- Сохранить итоговые предсказания в отдельную папку `submissions/`.
+- Разделить ноутбуки на понятные этапы: `EDA`, `modeling`, `submission`.
+- Для `RF_AND_GB` отдельно проверить имена переменных `threshold_RF`, `threshold_GB`, `y_predict_RF`, `y_predict_GB`, чтобы в финальной версии не было путаницы.
+- Убрать GitHub Classroom badges из публичных README, если репозиторий используется как портфолио.
+- Добавить 2–3 графика в папку `images/` и встроить их в README.
+- Добавить короткое описание бизнес-смысла метрики для каждого проекта.
