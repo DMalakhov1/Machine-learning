@@ -1,0 +1,11 @@
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+scikit-learn==1.6.1
+joblib>=1.4
+catboost==1.2.10
+xgboost==3.2.0
+lightgbm==4.7.0
+jupyter
